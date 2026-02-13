@@ -53,13 +53,11 @@ const CoursesList = () => {
       opacity: 0,
       y: 30,
       scale: 0.98,
-      filter: "blur(4px)",
     },
     visible: {
       opacity: 1,
       y: 0,
       scale: 1,
-      filter: "blur(0px)",
       transition: {
         type: "spring",
         stiffness: 80,
@@ -78,9 +76,9 @@ const CoursesList = () => {
       boxShadow: "0 4px 20px rgba(0, 0, 0, 0.08)",
     },
     hover: {
-      scale: 1.03,
-      y: -6,
-      boxShadow: "0 20px 40px rgba(59, 130, 246, 0.15)",
+      scale: 1.02,
+      y: -4,
+      boxShadow: "0 20px 30px rgba(37, 99, 235, 0.12)",
       transition: {
         type: "spring",
         stiffness: 400,
@@ -106,12 +104,10 @@ const CoursesList = () => {
     hidden: {
       opacity: 0,
       x: -20,
-      filter: "blur(4px)",
     },
     visible: {
       opacity: 1,
       x: 0,
-      filter: "blur(0px)",
       transition: {
         type: "spring",
         stiffness: 100,
@@ -123,15 +119,15 @@ const CoursesList = () => {
 
   return (
     <>
-      {/* 🌈 Background Wrapper */}
-      <div className="relative min-h-screen pt-20 overflow-hidden bg-gradient-to-br from-blue-50 via-sky-100 to-cyan-50">
-        {/* Background orbs */}
-        <div className="absolute top-[-150px] left-[-80px] w-[300px] h-[300px] bg-blue-400/20 blur-3xl rounded-full animate-pulse -z-10"></div>
-        <div className="absolute bottom-[-150px] right-[-80px] w-[350px] h-[350px] bg-cyan-400/30 blur-3xl rounded-full animate-pulse -z-10"></div>
+      {/* Background Wrapper - Updated with more professional colors */}
+      <div className="relative min-h-screen pt-20 overflow-hidden bg-gradient-to-br from-slate-50 via-white to-indigo-50/30">
+        {/* Background orbs - Updated colors */}
+        <div className="absolute top-[-150px] left-[-80px] w-[300px] h-[300px] bg-indigo-200/30 blur-3xl rounded-full -z-10"></div>
+        <div className="absolute bottom-[-150px] right-[-80px] w-[350px] h-[350px] bg-blue-200/30 blur-3xl rounded-full -z-10"></div>
 
-        {/* ✅ Centered Content Container */}
+        {/* Centered Content Container */}
         <div className="max-w-7xl mx-auto md:px-10 px-6">
-          {/* Header */}
+          {/* Header - Updated gradient */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -139,33 +135,34 @@ const CoursesList = () => {
             className="flex md:flex-row flex-col gap-6 items-start justify-between"
           >
             <div>
-              <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-cyan-500 bg-clip-text text-transparent">
+              <h1 className="text-4xl font-bold bg-gradient-to-r from-indigo-700 to-blue-600 bg-clip-text text-transparent">
                 Project List
               </h1>
-              <p className="text-gray-600 mt-2">
+              <p className="text-gray-500 mt-2">
                 <span
                   onClick={() => navigate("/")}
-                  className="text-blue-600 font-medium cursor-pointer hover:underline"
+                  className="text-indigo-600 font-medium cursor-pointer hover:text-indigo-700 transition-colors"
                 >
                   Home
                 </span>{" "}
-                / Project List
+                <span className="text-gray-400">/</span>{" "}
+                <span className="text-gray-600">Project List</span>
               </p>
             </div>
             <SearchBar data={input} />
           </motion.div>
 
-          {/* 🆕 Modern Domain Filter Section */}
+          {/* Modern Domain Filter Section - Updated styling */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2, duration: 0.5 }}
-            className="flex flex-col sm:flex-row sm:items-center gap-4 mt-10 p-5 bg-white/70 backdrop-blur-sm rounded-2xl border border-white/30 shadow-lg"
+            className="flex flex-col sm:flex-row sm:items-center gap-4 mt-10 p-5 bg-white rounded-xl border border-slate-200/80 shadow-md"
           >
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-gradient-to-br from-blue-100 to-cyan-100 rounded-lg">
+              <div className="p-2.5 bg-indigo-50 rounded-lg">
                 <svg
-                  className="w-5 h-5 text-blue-600"
+                  className="w-5 h-5 text-indigo-600"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -178,8 +175,8 @@ const CoursesList = () => {
                   />
                 </svg>
               </div>
-              <label className="text-gray-700 font-medium text-sm sm:text-base">
-                Filter Projects by Domain
+              <label className="text-slate-700 font-medium text-sm sm:text-base">
+                Filter by Domain
               </label>
             </div>
 
@@ -187,14 +184,14 @@ const CoursesList = () => {
               <select
                 value={selectedDomain}
                 onChange={(e) => setSelectedDomain(e.target.value)}
-                className="w-full px-4 py-3 pl-11 rounded-xl border border-gray-200 bg-white/90 shadow-sm 
-                         focus:ring-2 focus:ring-blue-400 focus:border-blue-400 outline-none 
-                         text-gray-700 font-medium text-sm sm:text-base
+                className="w-full px-4 py-3 pl-11 rounded-lg border border-slate-200 bg-white shadow-sm 
+                         focus:ring-2 focus:ring-indigo-200 focus:border-indigo-400 outline-none 
+                         text-slate-700 font-medium text-sm sm:text-base
                          appearance-none cursor-pointer
-                         transition-all duration-200 hover:border-blue-300"
+                         transition-all duration-200 hover:border-indigo-300"
               >
                 <option value="All" className="py-2">
-                  🌐 All Domains
+                  All Domains
                 </option>
                 {uniqueDomains.map((domain, index) => (
                   <option key={index} value={domain} className="py-2">
@@ -206,7 +203,7 @@ const CoursesList = () => {
               {/* Custom dropdown arrow */}
               <div className="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none">
                 <svg
-                  className="w-5 h-5 text-blue-500"
+                  className="w-5 h-5 text-slate-400"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -223,7 +220,7 @@ const CoursesList = () => {
               {/* Filter icon inside select */}
               <div className="absolute left-3 top-1/2 transform -translate-y-1/2 pointer-events-none">
                 <svg
-                  className="w-5 h-5 text-blue-400"
+                  className="w-5 h-5 text-slate-400"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -238,33 +235,35 @@ const CoursesList = () => {
               </div>
             </div>
 
-            {/* Active filter indicator */}
+            {/* Active filter indicator - Updated styling */}
             {selectedDomain !== "All" && (
               <motion.div
                 initial={{ scale: 0.8, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                className="flex items-center gap-2 px-3 py-1.5 bg-gradient-to-r from-blue-500 to-cyan-500 text-white text-sm font-medium rounded-full"
+                className="flex items-center gap-2 px-3 py-1.5 bg-indigo-100 text-indigo-700 text-sm font-medium rounded-full"
               >
-                <span className="w-2 h-2 bg-white rounded-full"></span>
+                <span className="w-2 h-2 bg-indigo-500 rounded-full"></span>
                 Active: {selectedDomain}
               </motion.div>
             )}
           </motion.div>
 
-          {/* Active Search Tag */}
+          {/* Active Search Tag - Updated styling */}
           {input && (
             <motion.div
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ duration: 0.4 }}
-              className="inline-flex items-center gap-4 px-4 py-2 border mt-6 text-gray-600 bg-white/70 rounded-lg shadow backdrop-blur-md"
+              className="inline-flex items-center gap-3 px-4 py-2 mt-6 bg-white border border-slate-200 rounded-lg shadow-sm"
             >
-              <p>{input}</p>
+              <span className="text-sm text-slate-600">
+                Search: <span className="font-medium text-indigo-600">{input}</span>
+              </span>
               <img
                 src={assets.cross_icon}
                 alt="clear"
                 onClick={() => navigate("/course-list")}
-                className="w-4 h-4 cursor-pointer hover:rotate-90 transition-transform"
+                className="w-4 h-4 cursor-pointer hover:rotate-90 transition-transform duration-300 opacity-60 hover:opacity-100"
               />
             </motion.div>
           )}
@@ -273,18 +272,18 @@ const CoursesList = () => {
           {Object.keys(groupedByDomain).length > 0 ? (
             Object.entries(groupedByDomain).map(([domain, courses]) => (
               <div key={domain} className="my-16">
-                {/* Domain Heading with animation */}
+                {/* Domain Heading with animation - Updated styling */}
                 <motion.h2
                   variants={domainHeaderVariants}
                   initial="hidden"
                   animate="visible"
-                  className="text-2xl font-semibold text-gray-800 mb-8 border-l-4 border-blue-500 pl-4 relative"
+                  className="text-2xl font-semibold text-slate-800 mb-8 relative pb-3"
                 >
-                  {domain}
+                  <span className="relative z-10">{domain}</span>
                   <motion.span
-                    className="absolute -bottom-1 left-0 h-0.5 bg-gradient-to-r from-blue-500 to-cyan-400 rounded-full"
+                    className="absolute bottom-0 left-0 h-0.5 bg-gradient-to-r from-indigo-500 to-blue-500 rounded-full"
                     initial={{ width: 0 }}
-                    animate={{ width: "60%" }}
+                    animate={{ width: "80px" }}
                     transition={{
                       delay: 0.3,
                       duration: 0.8,
@@ -293,7 +292,7 @@ const CoursesList = () => {
                   />
                 </motion.h2>
 
-                {/* ✅ FIXED GRID (Perfect for 1 card also) */}
+                {/* Grid */}
                 <motion.div
                   variants={containerVariants}
                   initial="hidden"
@@ -312,9 +311,9 @@ const CoursesList = () => {
                       onClick={() => navigate(`/course/${course._id}`)}
                       className="w-full max-w-[340px] relative cursor-pointer"
                     >
-                      {/* Elegant hover overlay */}
+                      {/* Hover overlay - Updated color */}
                       <motion.div
-                        className="absolute -inset-2 bg-gradient-to-r from-blue-500/5 via-cyan-500/5 to-blue-500/5 rounded-2xl opacity-0"
+                        className="absolute -inset-2 bg-gradient-to-r from-indigo-500/5 via-blue-500/5 to-indigo-500/5 rounded-2xl opacity-0"
                         variants={{
                           hover: {
                             opacity: 1,
@@ -323,17 +322,13 @@ const CoursesList = () => {
                         }}
                       />
 
-                      {/* Main card container with subtle effects */}
+                      {/* Main card container */}
                       <motion.div
                         variants={hoverVariants}
                         initial="rest"
                         whileHover="hover"
-                        className="relative w-full rounded-xl overflow-hidden bg-white shadow-lg"
-                        style={{
-                          transformStyle: "preserve-3d",
-                        }}
+                        className="relative w-full rounded-xl overflow-hidden bg-white shadow-md"
                       >
-                        {/* Card content wrapper */}
                         <div className="relative">
                           <CourseCard course={course} />
 
@@ -370,9 +365,9 @@ const CoursesList = () => {
               transition={{ duration: 0.5 }}
               className="text-center py-20"
             >
-              <div className="inline-block p-8 bg-gradient-to-br from-white to-blue-50 rounded-2xl shadow-lg border border-blue-100">
+              <div className="inline-block p-8 bg-white rounded-2xl shadow-lg border border-slate-100">
                 <svg
-                  className="w-16 h-16 text-gray-400 mx-auto mb-4"
+                  className="w-16 h-16 text-slate-300 mx-auto mb-4"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -384,10 +379,10 @@ const CoursesList = () => {
                     d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                   />
                 </svg>
-                <h3 className="text-xl font-semibold text-gray-700 mb-2">
+                <h3 className="text-xl font-semibold text-slate-700 mb-2">
                   No Projects Found
                 </h3>
-                <p className="text-gray-500 max-w-md mx-auto">
+                <p className="text-slate-500 max-w-md mx-auto">
                   Try adjusting your search or filter criteria to find what
                   you're looking for.
                 </p>

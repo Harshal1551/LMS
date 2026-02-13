@@ -4,8 +4,28 @@ import { Link, useLocation } from "react-router-dom";
 import { AppContext } from "../../context/AppContext";
 import { useClerk, UserButton, useUser } from "@clerk/clerk-react";
 import { toast } from "react-toastify";
-import { motion } from "framer-motion";
-import { Menu, X, LogOut } from "lucide-react"; // Added LogOut icon for better UI
+import { motion, AnimatePresence } from "framer-motion";
+import { 
+  Menu, 
+  X, 
+  LogOut, 
+  Home, 
+  Info, 
+  Briefcase, 
+  FolderOpen, 
+  Mail, 
+  LayoutDashboard,
+  GraduationCap,
+  Shield,
+  ChevronDown,
+  Sparkles,
+  BookOpen,
+  Code,
+  Database,
+  Globe,
+  Lock,
+  Cpu
+} from "lucide-react";
 
 // Context for AllProjects state
 export const AllProjectsContext = createContext();
@@ -15,7 +35,6 @@ const Navbar = () => {
   const isCoursesListPage = location.pathname.includes("/course-list");
 
   const { navigate } = useContext(AppContext);
-  // 1. Destructured signOut here
   const { openSignIn, signOut } = useClerk();
   const { user } = useUser();
   const { isAllProjectsOpen, setIsAllProjectsOpen } =
@@ -23,41 +42,48 @@ const Navbar = () => {
 
   const [isFixed, setIsFixed] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [showProjectsDropdown, setShowProjectsDropdown] = useState(false);
 
   useEffect(() => {
     const timer = setTimeout(() => setIsFixed(false), 3000);
     return () => clearTimeout(timer);
   }, []);
 
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 20);
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
   const userRole = user?.publicMetadata?.role || "student";
 
-  // Check if a nav item is active
   const isActive = (path) => {
     if (path === "/") {
       return location.pathname === path;
     }
-    return location.pathname.startsWith(path);
+    // Handle exact matches and nested routes
+    return location.pathname === path || location.pathname.startsWith(`${path}/`);
   };
 
-  // Active style for desktop nav items (box style) - EXCLUDES "All Project"
-  const getNavItemStyle = (path) => {
-    const active = isActive(path);
-    return `px-4 py-2 rounded-lg transition-all duration-200 ${active
-      ? "bg-cyan-600 text-white shadow-md font-semibold"
-      : "text-gray-700 hover:text-cyan-700 hover:bg-cyan-50"
-      }`;
-  };
+  const navLinks = [
+    { path: "/", label: "Home", icon: Home },
+    { path: "/about", label: "About Us", icon: Info },
+    { path: "/course-list", label: "Projects", icon: Briefcase },
+    { path: "/contact", label: "Contact Us", icon: Mail },
+  ];
 
-  // Active style for mobile nav items - EXCLUDES "All Project"
-  const getMobileNavItemStyle = (path) => {
-    const active = isActive(path);
-    return `px-4 py-3 rounded-lg transition-all duration-200 ${active
-      ? "bg-cyan-600 text-white font-semibold"
-      : "text-gray-700 hover:bg-cyan-50"
-      }`;
-  };
+  const projectCategories = [
+    { name: "Web Development", icon: Globe, color: "from-blue-500 to-cyan-500" },
+    { name: "Data Science", icon: Database, color: "from-purple-500 to-pink-500" },
+    { name: "Cyber Security", icon: Lock, color: "from-red-500 to-orange-500" },
+    { name: "AI/ML", icon: Cpu, color: "from-green-500 to-emerald-500" },
+    { name: "DevOps", icon: Code, color: "from-indigo-500 to-purple-500" },
+    { name: "Mobile Dev", icon: BookOpen, color: "from-amber-500 to-orange-500" },
+  ];
 
-  // Educator Access Handler
   const handleEducatorAccess = () => {
     if (userRole === "educator" || userRole === "admin") {
       navigate("/educator");
@@ -66,259 +92,291 @@ const Navbar = () => {
     }
   };
 
+  // Desktop nav item style - simple and clean
+  const getNavItemClass = (path) => {
+    const baseClass = "px-4 py-2 text-sm font-medium transition-colors duration-200 rounded-lg";
+    if (isActive(path)) {
+      return `${baseClass} bg-indigo-50 text-indigo-700`;
+    }
+    return `${baseClass} text-gray-600 hover:text-gray-900 hover:bg-gray-100`;
+  };
+
+  // All Projects button style
+  const getAllProjectsClass = () => {
+    const baseClass = "px-4 py-2 text-sm font-medium transition-colors duration-200 rounded-lg flex items-center gap-1.5";
+    return `${baseClass} text-gray-600 hover:text-gray-900 hover:bg-gray-100`;
+  };
+
   return (
-    <motion.nav
-      initial={{ y: -50, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ type: "spring", stiffness: 80, damping: 15 }}
-      className={`${isFixed ? "fixed top-0" : "sticky top-0"
-        } left-0 w-full z-50 transition-all duration-700 backdrop-blur-lg shadow-md ${isCoursesListPage
-          ? "bg-white"
-          : "bg-gradient-to-r from-cyan-50 via-cyan-100 to-cyan-50"
+    <>
+      <motion.nav
+        initial={{ y: -100 }}
+        animate={{ y: 0 }}
+        transition={{ type: "spring", stiffness: 80, damping: 15 }}
+        className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
+          scrolled 
+            ? "bg-white/95 backdrop-blur-md shadow-sm border-b border-gray-200" 
+            : "bg-white/80 backdrop-blur-sm"
         }`}
-    >
-      <div className="max-w-[1400px] mx-auto flex items-center justify-between flex-wrap px-4 sm:px-8 md:px-14 lg:px-20 py-2.5">
-        {/* Logo */}
-        <div
-          className="flex items-center flex-shrink-0 cursor-pointer"
-          onClick={() => navigate("/")}
-        >
-          <motion.img
-            whileHover={{ scale: 1.08 }}
-            transition={{ type: "spring", stiffness: 250, damping: 20 }}
-            src={assets.logo}
-            alt="Aparaitech Logo"
-            className="w-12 sm:w-14 md:w-16 drop-shadow-lg transition-all duration-300"
-          />
-          <span className="ml-2 font-semibold text-gray-800 tracking-wide text-base sm:text-lg md:text-xl lg:text-2xl whitespace-nowrap">
-            Aparaitech
-          </span>
-        </div>
-
-        {/* Mobile Toggle */}
-        <button
-          className="md:hidden flex items-center justify-center w-10 h-10 rounded-lg hover:bg-cyan-100 transition-all duration-300"
-          onClick={() => setMenuOpen(!menuOpen)}
-        >
-          {menuOpen ? (
-            <X className="w-6 h-6 text-gray-700" />
-          ) : (
-            <Menu className="w-6 h-6 text-gray-700" />
-          )}
-        </button>
-
-        {/* Desktop Menu */}
-        <div className="hidden md:flex items-center gap-4 text-gray-700 font-medium">
-          <div className="flex items-center flex-wrap gap-2">
-            <Link
-              to="/"
-              className={getNavItemStyle("/")}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16">
+            {/* Logo */}
+            <motion.div
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={() => navigate("/")}
+              className="flex items-center gap-2 cursor-pointer"
             >
-              Home
-            </Link>
-            <Link
-              to="/about"
-              className={getNavItemStyle("/about")}
-            >
-              About Us
-            </Link>
-            <Link
-              to="/course-list"
-              className={getNavItemStyle("/course-list")}
-            >
-              Projects
-            </Link>
-
-            {/* All Project Button - PLAIN TEXT without box styling */}
-            <motion.button
-              onClick={() => setIsAllProjectsOpen(true)}
-              whileHover={{ scale: 1.05 }}
-              className={`px-4 py-2 font-medium transition-colors duration-200
-    text-gray-700 hover:text-cyan-700 ${isAllProjectsOpen ? "text-cyan-700 font-semibold" : ""
-                }`}
-            >
-              All Project
-            </motion.button>
-
-
-            {/* Contact Us Link */}
-            <Link
-              to="/contact"
-              className={getNavItemStyle("/contact")}
-            >
-              Contact Us
-            </Link>
-          </div>
-
-          {user && (
-            <div className="flex items-center flex-wrap gap-2 ml-4">
-              {(userRole === "educator" || userRole === "admin") && (
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={handleEducatorAccess}
-                  className={`px-4 py-2 rounded-lg transition-all duration-200 ${location.pathname === "/educator" || location.pathname.startsWith("/educator")
-                    ? "bg-cyan-600 text-white shadow-md font-semibold"
-                    : "text-gray-700 hover:text-cyan-700 hover:bg-cyan-50"
-                    }`}
-                >
-                  Admin Dashboard
-                </motion.button>
-              )}
-
-              {(userRole === "student" || userRole === "admin") && (
-                <Link
-                  to="/student/dashboard"
-                  className={`px-4 py-2 rounded-lg transition-all duration-200 ${location.pathname.startsWith("/student/dashboard")
-                    ? "bg-cyan-600 text-white shadow-md font-semibold"
-                    : "text-gray-700 hover:text-cyan-700 hover:bg-cyan-50"
-                    }`}
-                >
-                  Student Dashboard
-                </Link>
-              )}
-            </div>
-          )}
-
-          {/* User Button / Sign In */}
-          {user ? (
-            <div className="ml-4">
-              <UserButton afterSignOutUrl="/" />
-            </div>
-          ) : (
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => openSignIn()}
-              className="ml-4 bg-cyan-600 text-white px-5 py-2 rounded-lg shadow-md hover:shadow-xl hover:bg-cyan-700 transition-all duration-300"
-            >
-              Sign In
-            </motion.button>
-          )}
-        </div>
-
-        {/* Mobile Dropdown Menu */}
-        {menuOpen && (
-          <div className="md:hidden w-full mt-3 bg-white/90 backdrop-blur-sm rounded-xl shadow-lg p-4 flex flex-col gap-2 text-gray-700 font-medium">
-            {/* ✅ MOBILE USER INFO */}
-            {user && (
-              <div className="flex items-center gap-3 p-3 rounded-lg bg-gray-100 mb-2">
-                <img
-                  src={user.imageUrl}
-                  alt="Profile"
-                  className="w-10 h-10 rounded-full object-cover"
-                />
-                <span className="text-sm font-semibold text-gray-800">
-                  {user.fullName || user.firstName || "User"}
+              <img
+                src={assets.logo}
+                alt="Aparaitech"
+                className="w-8 h-8 lg:w-9 lg:h-9 rounded-lg object-cover"
+              />
+              <div className="flex flex-col">
+                <span className="font-bold text-gray-900 text-lg leading-tight">
+                  Aparaitech
+                </span>
+                <span className="text-[10px] text-gray-500 hidden sm:block leading-tight">
+                  Project-Based Learning
                 </span>
               </div>
-            )}
+            </motion.div>
 
-            <Link
-              to="/"
-              onClick={() => setMenuOpen(false)}
-              className={getMobileNavItemStyle("/")}
-            >
-              Home
-            </Link>
+            {/* Desktop Navigation - Simple and clean */}
+            <div className="hidden lg:flex items-center gap-1">
+              {navLinks.map((link) => (
+                <Link
+                  key={link.path}
+                  to={link.path}
+                  className={getNavItemClass(link.path)}
+                >
+                  {link.label}
+                </Link>
+              ))}
 
-            <Link
-              to="/about"
-              onClick={() => setMenuOpen(false)}
-              className={getMobileNavItemStyle("/about")}
-            >
-              About Us
-            </Link>
+              {/* All Project Button with Dropdown */}
+              <div className="relative">
+                <button
+                  onClick={() => setIsAllProjectsOpen(true)}
+                  onMouseEnter={() => setShowProjectsDropdown(true)}
+                  onMouseLeave={() => setShowProjectsDropdown(false)}
+                  className={getAllProjectsClass()}
+                >
+                  <FolderOpen className="w-4 h-4" />
+                  <span>All Projects</span>
+                  <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                    showProjectsDropdown ? "rotate-180" : ""
+                  }`} />
+                </button>
 
-            <Link
-              to="/course-list"
-              onClick={() => setMenuOpen(false)}
-              className={getMobileNavItemStyle("/course-list")}
-            >
-              Projects
-            </Link>
+                <AnimatePresence>
+                  {showProjectsDropdown && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 5 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 5 }}
+                      transition={{ duration: 0.15 }}
+                      onMouseEnter={() => setShowProjectsDropdown(true)}
+                      onMouseLeave={() => setShowProjectsDropdown(false)}
+                      className="absolute top-full left-0 mt-1 w-56 bg-white rounded-lg shadow-lg border border-gray-100 py-1"
+                    >
+                      {projectCategories.map((category, index) => {
+                        const Icon = category.icon;
+                        return (
+                          <button
+                            key={index}
+                            onClick={() => {
+                              setIsAllProjectsOpen(true);
+                              setShowProjectsDropdown(false);
+                            }}
+                            className="w-full flex items-center gap-3 px-4 py-2 hover:bg-gray-50 transition-colors duration-150"
+                          >
+                            <div className={`w-6 h-6 rounded bg-gradient-to-br ${category.color} bg-opacity-10 flex items-center justify-center`}>
+                              <Icon className="w-3.5 h-3.5 text-gray-700" />
+                            </div>
+                            <span className="text-sm text-gray-700">{category.name}</span>
+                          </button>
+                        );
+                      })}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            </div>
 
-            {/* All Project Button - Mobile */}
-            <button
-              onClick={() => {
-                setIsAllProjectsOpen(true);
-                setMenuOpen(false);
-              }}
-              className="px-4 py-3 text-left transition-colors
-             text-gray-700 hover:text-cyan-700"
-            >
-              All Project
-            </button>
+            {/* Right Section */}
+            <div className="flex items-center gap-2">
+              {user && (
+                <>
+                  {userRole === "educator" || userRole === "admin" ? (
+                    <button
+                      onClick={handleEducatorAccess}
+                      className="hidden lg:flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors duration-200"
+                    >
+                      <Shield className="w-4 h-4" />
+                      <span>Admin</span>
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => navigate("/student/dashboard")}
+                      className="hidden lg:flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors duration-200"
+                    >
+                      <GraduationCap className="w-4 h-4" />
+                      <span>Dashboard</span>
+                    </button>
+                  )}
+                </>
+              )}
 
-
-            <Link
-              to="/contact"
-              onClick={() => setMenuOpen(false)}
-              className={getMobileNavItemStyle("/contact")}
-            >
-              Contact Us
-            </Link>
-
-            {user && (
-              <>
-                {(userRole === "educator" || userRole === "admin") && (
+              {/* User Menu */}
+              <div className="flex items-center">
+                {user ? (
+                  <UserButton afterSignOutUrl="/" />
+                ) : (
                   <button
-                    onClick={() => {
-                      handleEducatorAccess();
-                      setMenuOpen(false);
-                    }}
-                    className={`px-4 py-3 rounded-lg text-left transition-all duration-200 ${location.pathname === "/educator" || location.pathname.startsWith("/educator")
-                      ? "bg-cyan-600 text-white font-semibold"
-                      : "text-gray-700 hover:bg-cyan-50"
-                      }`}
+                    onClick={() => openSignIn()}
+                    className="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors duration-200 shadow-sm"
                   >
-                    Admin Dashboard
+                    Sign In
                   </button>
                 )}
+              </div>
 
-                {(userRole === "student" || userRole === "admin") && (
-                  <Link
-                    to="/student/dashboard"
-                    onClick={() => setMenuOpen(false)}
-                    className={`px-4 py-3 rounded-lg transition-all duration-200 ${location.pathname.startsWith("/student/dashboard")
-                      ? "bg-cyan-600 text-white font-semibold"
-                      : "text-gray-700 hover:bg-cyan-50"
-                      }`}
-                  >
-                    Student Dashboard
-                  </Link>
+              {/* Mobile Menu Button */}
+              <button
+                onClick={() => setMenuOpen(!menuOpen)}
+                className="lg:hidden flex items-center justify-center w-9 h-9 rounded-lg bg-gray-100 hover:bg-gray-200 transition-colors duration-200"
+              >
+                {menuOpen ? (
+                  <X className="w-5 h-5 text-gray-600" />
+                ) : (
+                  <Menu className="w-5 h-5 text-gray-600" />
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Mobile Menu */}
+        <AnimatePresence>
+          {menuOpen && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.2 }}
+              className="lg:hidden bg-white border-t border-gray-100"
+            >
+              <div className="max-w-7xl mx-auto px-4 py-3">
+                {/* User Info for Mobile */}
+                {user && (
+                  <div className="flex items-center gap-3 p-3 mb-2 bg-gray-50 rounded-lg">
+                    <img
+                      src={user.imageUrl}
+                      alt="Profile"
+                      className="w-10 h-10 rounded-lg object-cover"
+                    />
+                    <div>
+                      <p className="font-medium text-gray-900">
+                        {user.fullName || user.firstName || "User"}
+                      </p>
+                      <p className="text-xs text-gray-500 capitalize">{userRole}</p>
+                    </div>
+                  </div>
                 )}
 
-                {/* 2. ADDED SIGNOUT BUTTON HERE FOR MOBILE */}
-                <button
-                  onClick={() => {
-                    signOut();
-                    setMenuOpen(false);
-                  }}
-                  className="flex items-center gap-2 px-4 py-3 text-left text-red-600 hover:bg-red-50 rounded-lg transition-all duration-200"
-                >
-                  <LogOut className="w-5 h-5" />
-                  Sign Out
-                </button>
-              </>
-            )}
+                {/* Mobile Navigation Links */}
+                <div className="space-y-1">
+                  {navLinks.map((link) => (
+                    <Link
+                      key={link.path}
+                      to={link.path}
+                      onClick={() => setMenuOpen(false)}
+                      className={`flex items-center gap-3 px-4 py-2.5 rounded-lg transition-colors duration-200 ${
+                        isActive(link.path)
+                          ? "bg-indigo-50 text-indigo-700"
+                          : "text-gray-600 hover:bg-gray-50"
+                      }`}
+                    >
+                      <link.icon className="w-5 h-5" />
+                      <span className="font-medium">{link.label}</span>
+                    </Link>
+                  ))}
 
-            {/* Sign In button for mobile when user is not logged in */}
-            {!user && (
-              <motion.button
-                onClick={() => {
-                  openSignIn();
-                  setMenuOpen(false);
-                }}
-                className="mt-2 bg-cyan-600 text-white px-4 py-3 rounded-lg shadow-md hover:bg-cyan-700 transition-all duration-300 text-center"
-              >
-                Sign In
-              </motion.button>
-            )}
-          </div>
-        )}
-      </div>
-    </motion.nav>
+                  {/* All Projects Mobile */}
+                  <button
+                    onClick={() => {
+                      setIsAllProjectsOpen(true);
+                      setMenuOpen(false);
+                    }}
+                    className="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 transition-colors duration-200"
+                  >
+                    <FolderOpen className="w-5 h-5" />
+                    <span className="font-medium">All Projects</span>
+                  </button>
+
+                  {/* Dashboard Links for Mobile */}
+                  {user && (
+                    <>
+                      {userRole === "educator" || userRole === "admin" ? (
+                        <button
+                          onClick={() => {
+                            handleEducatorAccess();
+                            setMenuOpen(false);
+                          }}
+                          className="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 transition-colors duration-200"
+                        >
+                          <Shield className="w-5 h-5" />
+                          <span className="font-medium">Admin Dashboard</span>
+                        </button>
+                      ) : (
+                        <Link
+                          to="/student/dashboard"
+                          onClick={() => setMenuOpen(false)}
+                          className="flex items-center gap-3 px-4 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 transition-colors duration-200"
+                        >
+                          <GraduationCap className="w-5 h-5" />
+                          <span className="font-medium">Student Dashboard</span>
+                        </Link>
+                      )}
+
+                      {/* Sign Out for Mobile */}
+                      <button
+                        onClick={() => {
+                          signOut();
+                          setMenuOpen(false);
+                        }}
+                        className="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-red-600 hover:bg-red-50 transition-colors duration-200 mt-2"
+                      >
+                        <LogOut className="w-5 h-5" />
+                        <span className="font-medium">Sign Out</span>
+                      </button>
+                    </>
+                  )}
+
+                  {/* Sign In for Mobile (when not logged in) */}
+                  {!user && (
+                    <button
+                      onClick={() => {
+                        openSignIn();
+                        setMenuOpen(false);
+                      }}
+                      className="w-full mt-2 px-4 py-2.5 bg-indigo-600 text-white font-medium rounded-lg hover:bg-indigo-700 transition-colors duration-200"
+                    >
+                      Sign In
+                    </button>
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.nav>
+
+      {/* Spacer */}
+      <div className="h-16" />
+    </>
   );
 };
 
